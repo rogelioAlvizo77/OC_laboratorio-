@@ -1,0 +1,119 @@
+practica1.txt
+100 %
+
+SWITCH,   Input
+          Store   SELECTOR
+
+CASO1,    LoadImmi 1
+          Subt    SELECTOR
+          SkipCond 400
+          Jump    CASO2
+          JnS     ENTRADA 
+          Jump    SWITCH
+
+CASO2,    LoadImmi 2
+          Subt    SELECTOR
+          SkipCond 400
+          Jump    CASO3
+          JnS     MUL
+          Load    C
+          Output
+          Jump    SWITCH
+
+CASO3,    LoadImmi 3
+          Subt    SELECTOR
+          SkipCond 400
+          Jump    CASO4
+          JnS     DIV
+          Load    C
+          Output
+          Load    R
+          Output
+          Jump    SWITCH
+
+CASO4,    LoadImmi 4
+          Subt    SELECTOR
+          SkipCond 400
+          Jump    SWITCH
+          Halt
+
+//Subrutina capturar A y B
+ENTRADA,  HEX 0
+          Input
+          Store   A
+          Input
+          Store   B
+          JumpI   ENTRADA
+
+//Multiplicacion optimizada
+MUL,      HEX 0
+          LoadImmi 0
+          Store   I
+          Store   C
+          Load    A
+          Subt    B
+          SkipCond 000        //salta si A<B  
+          Jump    AmayorB
+          Load    A
+          Store   N            //N = menor (contador)
+          Load    B
+          Store   M            //M = mayor (lo que se suma)
+          Jump    MULLOOP
+		  
+AmayorB,  Load    B
+          Store   N
+          Load    A
+          Store   M
+		  
+//ciclo sumas		  
+MULLOOP,  Load    N
+          Subt    I
+          SkipCond 800        // continua si N>I
+          JumpI   MUL
+          Load    C        //c = c+m
+          Add     M
+          Store   C
+          LoadImmi 1	    // I = I+1
+          Add     I
+          Store   I
+          Jump    MULLOOP
+
+//Subrutina division por restas sucesivas
+DIV,      HEX 0
+          Load    B
+          SkipCond 400        // salta si B = 0
+          Jump    HACERDIV
+          LoadImmi 0
+          Store   C
+          Store   R
+          JumpI   DIV
+//preparamos la division		  
+HACERDIV, LoadImmi 0
+          Store   C
+          Load    A     // c = 0 
+          Store   R     //r = a
+		  
+DIVLOOP,  Load    R
+          Subt    B
+          SkipCond 000        // salta si (R<B) 
+          Jump    DIVCONT
+          Jump    DIVFIN
+		  
+DIVCONT,  Store   R
+          Load    C
+          LoadImmi 1
+          Add     C
+          Store   C      // c = c+1
+          Jump    DIVLOOP  //se regresa al ciclo pa comparar de nuevo si se puede seguir restando 
+//salida del ciclo y retorno de subrutina		  
+DIVFIN,   JumpI   DIV
+
+//Datos inicialiados 
+A,        DEC 0
+B,        DEC 0
+C,        DEC 0
+R,        DEC 0
+I,        DEC 0
+N,        DEC 0
+M,        DEC 0
+SELECTOR, DEC 0

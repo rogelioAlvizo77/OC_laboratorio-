@@ -1,0 +1,146 @@
+practica3.txt
+100 %
+MENU,   Input
+Store SELECTOR
+Load SELECTOR
+Subt UNO
+Skipcond 400
+Jump OPCION2
+
+JnS CAPTURAR
+Jump MENU
+		
+//caso 2
+OPCION2, Load SELECTOR
+Subt DOS
+Skipcond 400
+Jump OPCION3
+
+JnS SHIFT_IZQ
+Load SHL_R
+Output
+Jump MENU
+
+//caso 3
+OPCION3, Load SELECTOR
+Subt TRES
+Skipcond 400
+Jump OPCION4
+
+JnS SHIFT_DER
+Load SHR_R
+Output
+Jump MENU
+
+//caso 4
+OPCION4, Load SELECTOR
+Subt CUATRO
+Skipcond 400
+Jump MENU
+
+Halt
+
+//capturar los valores
+CAPTURAR, HEX 000
+Input
+Store SH_A
+Input
+Store SH_B
+JumpI CAPTURAR
+
+//preparar valores pa shift izq
+SHIFT_IZQ, HEX 000
+Load SH_A
+Store RESULTADO
+Load SH_B
+Store CONTADOR
+
+//revisar si termino
+CICLO_IZQ, Load CONTADOR
+Skipcond 400
+Jump HACER_IZQ
+Jump FIN_IZQ
+
+//hacer shift y restar contador
+HACER_IZQ, Load RESULTADO
+Add RESULTADO
+Store RESULTADO
+Load CONTADOR
+Subt UNO
+Store CONTADOR
+Jump CICLO_IZQ
+
+//guardar resultado
+FIN_IZQ, Load RESULTADO
+Store SHL_R
+JumpI SHIFT_IZQ
+//preparar valores
+SHIFT_DER, HEX 000
+Load SH_A
+Store RESULTADO
+Load SH_B
+Store CONTADOR
+
+//revisar si termino
+CICLO_DER, Load CONTADOR
+Skipcond 400
+Jump HACER_DER
+Jump FIN_DER
+
+//dividir entre dos y restar contador
+HACER_DER, JnS DIV_2
+Load CONTADOR
+Subt UNO
+Store CONTADOR
+Jump CICLO_DER
+
+//guardar resultado
+FIN_DER, Load RESULTADO
+Store SHR_R
+JumpI SHIFT_DER
+
+/valores para division
+DIV_2, HEX 000
+Load RESULTADO
+Store TEMPORAL
+Clear
+Store COCIENTE
+
+//revisar si se puede restaar
+CICLO_DIV, Load TEMPORAL
+Subt DOS
+Skipcond 000
+Jump RESTAR
+Load COCIENTE
+Store RESULTADO
+JumpI DIV_2
+
+//restar 2 y contar
+RESTAR, Store TEMPORAL
+Load COCIENTE
+Add UNO
+Store COCIENTE
+Jump CICLO_DIV
+
+
+
+//variables
+SELECTOR,  DEC 0
+
+SH_A,      DEC 0
+SH_B,      DEC 0
+
+SHL_R,     DEC 0
+SHR_R,     DEC 0
+
+RESULTADO, DEC 0
+CONTADOR,  DEC 0
+
+TEMPORAL,  DEC 0
+COCIENTE,  DEC 0
+
+
+UNO,      DEC 1
+DOS,      DEC 2
+TRES,     DEC 3
+CUATRO,   DEC 4

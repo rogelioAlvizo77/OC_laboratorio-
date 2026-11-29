@@ -1,0 +1,304 @@
+JnS PINTAR_HORIZONTAL
+JnS PINTAR_VERTICAL
+JnS PINTAR_TABLERO
+JnS PINTAR_ESPIRAL
+Halt
+
+/Colores y constantes
+D_BASE,   HEX 0F00
+N1,       DEC 1
+N2,       DEC 2
+N8,       DEC 8
+N15,      DEC 15
+N16,      DEC 16
+N256,     DEC 256
+NEG1,     DEC -1
+NEG16,    DEC -16
+
+ROJO,     HEX 7C00
+AZUL,     HEX 001F
+NEGRO,    HEX 0000
+BLANCO,   HEX 7FFF
+NARANJA,  HEX 7DA0
+
+
+COLOR,     HEX 0000
+D_PTR,     HEX 0000
+INC,       DEC 0
+LIM,       DEC 0
+I_P,       DEC 0
+PINTAR,    HEX 0
+
+LoadImmi 0
+Store I_P
+P_FOR,  Load I_P
+Subt LIM
+Skipcond 000       
+Jump P_RETORNO
+Load COLOR
+StoreI D_PTR
+Load D_PTR
+Add INC
+Store D_PTR
+Load I_P
+Add N1
+Store I_P
+Jump P_FOR
+P_RETORNO, Load D_PTR
+Subt INC
+Store D_PTR
+JumpI PINTAR
+
+/Pintar en horizontal
+H_R,      DEC 0
+H_TOG,    DEC 0
+PINTAR_HORIZONTAL, HEX 0
+LoadImmi 0
+Store H_R
+Load D_BASE
+Store D_PTR
+LoadImmi 0
+Store H_TOG
+H_LOOP, Load H_R
+Subt N16
+Skipcond 000
+Jump H_FIN
+Load H_TOG
+Skipcond 400
+Jump H_USAR_B
+Load ROJO
+Jump H_COLOR_LISTO
+H_USAR_B, Load AZUL
+H_COLOR_LISTO, Store COLOR
+Load N1
+Store INC
+Load N16
+Store LIM
+JnS PINTAR
+Load D_PTR
+Add N1
+Store D_PTR	/cae justo al inicio del siguiente renglon 
+LoadImmi 1
+Subt H_TOG
+Store H_TOG	/alterna 0<->1 
+Load H_R
+Add N1
+Store H_R
+Jump H_LOOP
+H_FIN,  JumpI PINTAR_HORIZONTAL
+
+/pintar en vertical
+V_C,      DEC 0
+V_TOG,    DEC 0
+PINTAR_VERTICAL, HEX 0
+LoadImmi 0
+Store V_C
+LoadImmi 0
+Store V_TOG
+V_LOOP, Load V_C
+Subt N16
+Skipcond 000
+Jump V_FIN
+Load D_BASE
+Add V_C
+Store D_PTR
+Load V_TOG
+Skipcond 400
+Jump V_USAR_B
+Load ROJO
+Jump V_COLOR_LISTO
+V_USAR_B, Load AZUL
+V_COLOR_LISTO, Store COLOR
+Load N16
+Store INC
+Load N16
+Store LIM
+JnS PINTAR
+LoadImmi 1
+Subt V_TOG
+Store V_TOG
+Load V_C
+Add N1
+Store V_C
+Jump V_LOOP
+V_FIN,  JumpI PINTAR_VERTICAL
+
+/pintar tablero de ajedrez
+T_R,        DEC 0
+T_B,        DEC 0
+T_TOG,      DEC 0
+T_ROWSTART, DEC 0
+T_PAR,      DEC 0
+PINTAR_TABLERO, HEX 0
+LoadImmi 0
+Store T_R
+LoadImmi 0
+Store T_ROWSTART
+LoadImmi 0
+Store T_PAR
+Load D_BASE
+Store D_PTR
+T_RLOOP, Load T_R
+Subt N16
+Skipcond 000
+Jump T_FIN
+Load T_ROWSTART
+Store T_TOG
+LoadImmi 0
+Store T_B
+T_BLOOP, Load T_B
+Subt N8
+Skipcond 000
+Jump T_RSIG
+Load T_TOG
+Skipcond 400
+Jump T_USAR_B
+Load NEGRO
+Jump T_COLOR_LISTO
+T_USAR_B, Load BLANCO
+T_COLOR_LISTO, Store COLOR
+Load N1
+Store INC
+Load N2
+Store LIM
+JnS PINTAR	/pinta un bloque de 2 celdas
+Load D_PTR
+Add N1
+Store D_PTR
+LoadImmi 1
+Subt T_TOG
+Store T_TOG		/alterna color por bloque 
+Load T_B
+Add N1
+Store T_B
+Jump T_BLOOP
+T_RSIG, Load T_PAR
+Add N1
+Store T_PAR
+Subt N2
+Skipcond 400	/compara para saber si ya se pintaron los 2 renglones
+Jump T_NEXT
+LoadImmi 0
+Store T_PAR
+LoadImmi 1
+Subt T_ROWSTART
+Store T_ROWSTART	/invierte el arranque cada 2 renglones
+T_NEXT, Load T_R
+Add N1
+Store T_R
+Jump T_RLOOP
+T_FIN,  JumpI PINTAR_TABLERO
+
+/PINTAR_ESPIRAL 
+E_TOP,    DEC 0
+E_BOT,    DEC 0
+E_LEFT,   DEC 0
+E_RIGHT,  DEC 0
+E_PTL,    HEX 0000
+PINTAR_ESPIRAL, HEX 0
+/pintamos todo el fondo en negro
+Load D_BASE
+Store D_PTR
+Load NEGRO
+Store COLOR
+Load N1
+Store INC
+Load N256
+Store LIM
+JnS PINTAR
+/inicializar fronteras
+LoadImmi 0
+Store E_TOP
+Load N15
+Store E_BOT
+LoadImmi 0
+Store E_LEFT
+Load N15
+Store E_RIGHT
+Load D_BASE
+Store E_PTL
+Load NARANJA
+Store COLOR
+E_LOOP, Load E_TOP
+Subt E_BOT
+Skipcond 800
+Jump E_CONT1
+Jump E_FIN
+E_CONT1, Load E_LEFT
+Subt E_RIGHT
+Skipcond 800
+Jump E_M1
+Jump E_FIN
+
+/ABAJO, columna E_LEFT, de E_TOP a E_BOT 
+E_M1,   Load E_PTL
+Store D_PTR
+Load E_BOT
+Subt E_TOP
+Add N1
+Store LIM
+Load N16
+Store INC
+JnS PINTAR
+Load D_PTR
+Add N1
+Store D_PTR
+Load E_LEFT
+Add N1
+Store E_LEFT
+
+/DERECHA, renglon E_BOT, de E_LEFT a E_RIGHT 
+Load E_RIGHT
+Subt E_LEFT
+Add N1
+Store LIM
+Load LIM
+Skipcond 800
+Jump E_FIN
+Load N1
+Store INC
+JnS PINTAR
+Load D_PTR
+Subt N16
+Store D_PTR
+Load E_BOT
+Subt N1
+Store E_BOT
+
+/ARRIBA, columna E_RIGHT, de E_BOT a E_TOP 
+Load E_BOT
+Subt E_TOP
+Add N1
+Store LIM
+Load LIM
+Skipcond 800
+Jump E_FIN
+Load NEG16
+Store INC
+JnS PINTAR
+Load D_PTR
+Subt N1
+Store D_PTR
+Load E_RIGHT
+Subt N1
+Store E_RIGHT
+
+/IZQUIERDA, renglon E_TOP, de E_RIGHT a E_LEFT 
+Load E_RIGHT
+Subt E_LEFT
+Add N1
+Store LIM
+Load LIM
+Skipcond 800
+Jump E_FIN
+Load NEG1
+Store INC
+JnS PINTAR
+Load D_PTR
+Add N16
+Store E_PTL	/apunta a (TOP+1, LEFT) para la siguiente capa
+Load E_TOP
+Add N1
+Store E_TOP
+Jump E_LOOP
+E_FIN,  JumpI PINTAR_ESPIRAL
