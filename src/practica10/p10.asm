@@ -1,54 +1,56 @@
-%macro PROTOENTRADA 0
-    push ebp
-    mov ebp,esp
-%endmacro
-
-%macro PROTOSALIDA 0
-    mov esp,ebp
-    pop ebp
-%endmacro
-
+global set_bit
+global get_bit
 
 section .text
-    global _setbit
-    global _getbit
 
-    _setbit:
-        PROTOENTRADA
+; void set_bit(unsigned char *value, unsigned char bit)
 
-        mov eax,[ebp+8]       ; direccion del valor
-        mov ecx,[ebp+12]      ; posicion del bit
+set_bit:
 
-        cmp ecx,8
-        jae .fin_setbit
+    push ebp
+    mov ebp, esp
 
-        mov edx,1
-        shl edx,cl            ; desplazar el 1 a la posicion indicada
+    ; obtener direccion del valor
+    mov edx, [ebp + 8]
 
-        or byte [eax],dl      ; activar el bit
+    ; obtener posicion del bit
+    movzx ecx, byte [ebp + 12]
 
-    .fin_setbit:
-        PROTOSALIDA
-        ret
+    ; crear mascara
+    mov eax, 1
+    shl eax, cl
+
+    ; activar el bit
+    or byte [edx], al
+
+    ; restaurar pila
+    mov esp, ebp
+    pop ebp
+
+    ret
 
 
-    _getbit:
-        PROTOENTRADA
+; unsigned char get_bit(unsigned char value, unsigned char bit)
 
-        movzx eax,byte [ebp+8] ; obtener el valor
-        mov ecx,[ebp+12]       ; posicion del bit
+get_bit:
 
-        cmp ecx,8
-        jae .fin_getbit
+    push ebp
+    mov ebp, esp
 
-        shr eax,cl             ; desplazar el bit a la posicion 0
-        and eax,1              ; obtener solamente el bit
+    ; obtener valor
+    movzx eax, byte [ebp + 8]
 
-        jmp .salida_getbit
+    ; obtener posicion del bit
+    movzx ecx, byte [ebp + 12]
 
-    .fin_getbit:
-        mov eax,0
+    ; desplazar el bit
+    shr eax, cl
 
-    .salida_getbit:
-        PROTOSALIDA
-        ret
+    ; obtener solamente el bit
+    and eax, 1
+
+    ; restaurar pila
+    mov esp, ebp
+    pop ebp
+
+    ret
